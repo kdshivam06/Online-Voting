@@ -16,3 +16,18 @@ jobs:
           java-version: '17'
           cache: maven
       - run: mvn --batch-mode -DskipTests package
+      - name: Verify startup and OpenAPI
+        shell: bash
+        env:
+          DB_PASSWORD: ci-test-password
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 48)"
+          docker compose up --build -d
+          curl --fail --silent --show-error --retry 24 --retry-delay 5 --retry-all-errors http://127.0.0.1:8080/v3/api-docs -o openapi.json
+          python -c 'import json; paths=json.load(open("openapi.json"))["paths"]; assert "/api/polls" in paths and "/api/votes" in paths'
+      - name: Show startup logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop test containers
+        if: always()
+        run: docker compose down
