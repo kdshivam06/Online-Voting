@@ -1,44 +1,29 @@
-# Online Voting Application Backend
+# Online Voting API
 
-A robust, secure Spring Boot backend for an Online Voting System featuring JWT Authentication, Poll Management, Real-time Voting, and OpenAPI Swagger documentation.
+A Java 17 Spring Boot backend for creating polls, casting votes, and retrieving results. The Maven build declares Spring Boot 4.1.0. Docker Compose configures MySQL 8 and Redis 7.
 
-## Features
+## Polls and votes
 
-- **Authentication & Authorization**: User registration, login, JWT token issuance, and role-based access control (USER / ADMIN).
-- **Poll Management**: Create, retrieve, update, and close polls with multiple voting options.
-- **Voting Engine**: Secure voting mechanism preventing duplicate votes per user per poll.
-- **Caching**: Integration with Redis for fast caching.
-- **API Documentation**: Interactive Swagger UI generated via Springdoc OpenAPI.
-- **Docker Support**: Containerized setup with `Dockerfile` and `docker-compose.yml` for PostgreSQL and Redis integration.
+- Create, list, retrieve, update, and delete polls under `/api/polls`.
+- Cast a vote at `POST /api/votes` and read a poll tally at `GET /api/polls/{id}/results`.
+- The vote service checks existing votes and the vote entity declares a database uniqueness constraint on `(user_id, poll_id)`.
+- The poll service caches poll reads and evicts cached results when polls or votes change.
 
-## Tech Stack
+## Local setup
 
-- **Java 17 / Spring Boot 3.x**
-- **Spring Security & JWT**
-- **Spring Data JPA & Hibernate**
-- **PostgreSQL / H2 / Redis**
-- **Maven**
-- **Docker & Docker Compose**
+Install Java 17 and Docker with Compose. Set `DB_PASSWORD` and a local base64-encoded `JWT_SECRET` in your shell environment. Keep these values out of Git.
 
-## Getting Started
+The Dockerfile expects a Maven-built JAR in `target/`. From the repository root:
 
-### Prerequisites
+```sh
+./mvnw -DskipTests package
+docker compose up --build
+```
 
-- Java 17+
-- Maven 3.8+ (or included `./mvnw` wrapper)
-- Docker & Docker Compose (optional for database & caching)
+On Windows, use `mvnw.cmd -DskipTests package` in place of the first command.
 
-### Running the Application
+The application configures Swagger UI at [localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) and OpenAPI JSON at [localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs). Dependencies, application startup, and these URLs should be verified together before publishing runtime results.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/KDShivam06/Online-Voting.git
-   ```
+## Measuring performance
 
-2. Build and run:
-   ```bash
-   ./mvnw clean spring-boot:run
-   ```
-
-3. Access API Documentation:
-   Navigate to `http://localhost:8080/swagger-ui.html` or `http://localhost:8080/swagger-ui/index.html`.
+Compare the same poll endpoints with cold and warm caches using identical fixture data and request concurrency. Record the median and 95th-percentile latency, successful requests per second, and error rate. Verify duplicate-vote behavior independently and record the database profile used.
