@@ -7,12 +7,13 @@ services:
     ports:
       - "8080:8080"
     environment:
+      SERVER_PORT: "8080"
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/voting-app
       SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-rootpassword}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD before starting Compose}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
-      APP_JWT_SECRET: ${JWT_SECRET:-dGhpcyBpcyBhIHZlcnkgc2VjdXJlIGp3dCBzZWNyZXQga2V5IGZvciB2b3RpbmcgYXBwbGljYXRpb24=}
+      APP_JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET before starting Compose}
       APP_JWT_EXPIRATION_MS: 86400000
     depends_on:
       mysql:
@@ -26,7 +27,7 @@ services:
     image: mysql:8.0
     container_name: voting-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpassword}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD before starting Compose}
       MYSQL_DATABASE: voting-app
     ports:
       - "3306:3306"
